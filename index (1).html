@@ -1,0 +1,1249 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BioNgakak Lab AI — Praktikum Komedi Sel & Organ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --chlorophyll: #15803D;
+      --chlorophyll-bright: #16A34A;
+      --cytoplasm: #F0FDF4;
+      --cytoplasm-mid: #DCFCE7;
+      --hemoglobin: #DC2626;
+      --atp-gold: #D97706;
+      --dna-indigo: #4338CA;
+      --ink: #052E16;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--cytoplasm);
+      color: var(--ink);
+      background-image:
+        linear-gradient(to right, rgba(22, 163, 74, 0.09) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(22, 163, 74, 0.09) 1px, transparent 1px),
+        radial-gradient(circle at 20px 20px, rgba(21, 128, 61, 0.08) 1.5px, transparent 1.5px);
+      background-size: 28px 28px, 28px 28px, 56px 56px;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Space Grotesk', sans-serif;
+    }
+
+    .font-mono-lab {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .lab-card {
+      background: #FFFFFF;
+      border: 2.5px solid #052E16;
+      box-shadow: 4px 4px 0px #052E16;
+      border-radius: 16px;
+    }
+
+    .lab-card-sm {
+      background: #FFFFFF;
+      border: 2px solid #052E16;
+      box-shadow: 3px 3px 0px #052E16;
+      border-radius: 12px;
+    }
+
+    .lab-btn {
+      border: 2px solid #052E16;
+      box-shadow: 3px 3px 0px #052E16;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+    }
+
+    .lab-btn:hover:not(:disabled) {
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0px #052E16;
+    }
+
+    .lab-btn:active:not(:disabled) {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px #052E16;
+    }
+
+    .lab-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    @keyframes floatOrganelle {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-6px) rotate(1.5deg); }
+    }
+
+    .organelle-float {
+      animation: floatOrganelle 3.6s ease-in-out infinite;
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #DCFCE7;
+      border-radius: 8px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #15803D;
+      border-radius: 8px;
+      border: 1.5px solid #052E16;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOP NAVBAR -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b-2 border-emerald-950">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-xl bg-emerald-600 border-2 border-emerald-950 shadow-[2px_2px_0px_#052e16] flex items-center justify-center text-white">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 18h8"/>
+            <path d="M3 22h18"/>
+            <path d="M14 22a7 7 0 1 0 0-14h-1"/>
+            <path d="M9 14h2"/>
+            <path d="M9 12a2 2 0 0 1-2-2V6h6v4a2 2 0 0 1-2 2Z"/>
+            <path d="M12 6V3a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1v3"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-emerald-950">BioNgakak Lab AI</h1>
+            <span class="font-mono-lab text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-300 border border-emerald-950 text-emerald-950">v2.5 BIO</span>
+          </div>
+          <p class="text-xs text-emerald-800 font-medium">Praktikum Komedi Sel, Organ &amp; Fisiologi Berbasis AI</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <button id="btnModeToggle" onclick="openSetupModal()" class="lab-btn bg-emerald-100 hover:bg-emerald-200 text-emerald-950 text-xs sm:text-sm font-bold px-3 py-2 rounded-xl flex items-center gap-1.5">
+          <span>🔬</span>
+          <span>Ganti Spesimen / Mode</span>
+        </button>
+        <button id="btnApiSettings" onclick="openApiModal()" class="lab-btn bg-amber-300 hover:bg-amber-400 text-emerald-950 text-xs sm:text-sm font-bold px-3 py-2 rounded-xl flex items-center gap-1.5">
+          <span>🔑</span>
+          <span id="apiStatusLabel">Atur API Key</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-5 grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+    <!-- LEFT COLUMN: SPECIMEN MONITOR & BIO-KEYWORDS -->
+    <aside class="lg:col-span-4 flex flex-col gap-4">
+
+      <!-- Specimen Microscope Viewer Card -->
+      <section class="lab-card p-4 bg-white">
+        <div class="flex items-center justify-between mb-2">
+          <span class="font-mono-lab text-xs font-bold uppercase px-2.5 py-1 rounded-lg bg-emerald-100 border border-emerald-950 text-emerald-900" id="badgeMode">
+            MODE A: RUANG CURHAT SEL
+          </span>
+          <span class="font-mono-lab text-xs font-bold text-emerald-700" id="zoomLabel">400x Lensa Objektif</span>
+        </div>
+
+        <!-- Microscope Viewport -->
+        <div class="relative rounded-xl border-2 border-emerald-950 bg-gradient-to-b from-emerald-50 via-teal-50 to-emerald-100 p-4 flex flex-col items-center justify-center overflow-hidden min-h-[215px]">
+          <div class="absolute inset-0 pointer-events-none opacity-25" style="background-image: radial-gradient(#052e16 1px, transparent 1px); background-size: 16px 16px;"></div>
+          <div class="absolute top-2 left-2 font-mono-lab text-[10px] text-emerald-900/70">PREPARAT #<span id="prepNumber">01</span></div>
+          <div class="absolute top-2 right-2">
+            <span id="conditionPill" class="font-mono-lab text-[11px] font-bold px-2 py-0.5 rounded-full bg-red-100 text-red-800 border border-red-800">
+              KONDISI: KRISIS KONSEP
+            </span>
+          </div>
+
+          <!-- Dynamic Organelle SVG -->
+          <div id="organelleSvgContainer" class="organelle-float my-2 z-10"></div>
+
+          <div class="text-center z-10 mt-1">
+            <h2 id="characterName" class="text-lg font-bold text-emerald-950">Miko si Mitokondria</h2>
+            <p id="specimenTopicTitle" class="text-xs font-semibold text-emerald-700">Biologi Sel &amp; Respirasi Aerob</p>
+          </div>
+        </div>
+
+        <!-- Homeostasis / IQ Meter -->
+        <div class="mt-4">
+          <div class="flex items-center justify-between text-xs font-bold mb-1.5">
+            <span id="meterTitle" class="text-emerald-950">Tingkat Homeostasis &amp; Pemahaman</span>
+            <span id="scoreText" class="font-mono-lab text-sm px-2 py-0.5 rounded bg-emerald-950 text-emerald-300">15%</span>
+          </div>
+          <div class="w-full h-5 bg-emerald-100 rounded-full border-2 border-emerald-950 overflow-hidden p-0.5">
+            <div id="scoreBar" class="h-full rounded-full bg-gradient-to-r from-red-500 via-amber-400 to-emerald-500 transition-all duration-500" style="width: 15%"></div>
+          </div>
+          <p id="meterHint" class="text-[11px] text-emerald-800 mt-1.5 font-medium">
+            Target lulus praktikum: <strong>85%</strong> untuk membuka Laporan Hasil Praktikum.
+          </p>
+        </div>
+
+        <!-- Action button to open report early if >= 85% -->
+        <button id="btnOpenReport" onclick="openReportModal()" class="hidden mt-3 w-full lab-btn bg-amber-300 hover:bg-amber-400 text-emerald-950 font-bold text-sm py-2.5 px-4 rounded-xl flex items-center justify-center gap-2">
+          <span>📋</span>
+          <span>Lihat Laporan Hasil Praktikum</span>
+        </button>
+      </section>
+
+      <!-- Bio-Keywords Tracker -->
+      <section class="lab-card p-4 bg-white">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="font-bold text-sm text-emerald-950 flex items-center gap-1.5">
+            <span>🧬</span>
+            <span>Bio-Keywords Dikuasai</span>
+          </h3>
+          <span id="keywordCounter" class="font-mono-lab text-xs font-bold text-emerald-700">0/5</span>
+        </div>
+        <p class="text-xs text-emerald-800 mb-3">Gunakan istilah biologi ini dalam penjelasanmu untuk menaikkan skor lebih cepat:</p>
+        <div id="keywordsList" class="flex flex-wrap gap-2">
+          <!-- Populated dynamically -->
+        </div>
+      </section>
+
+      <!-- Quick Lab Tips -->
+      <section class="lab-card-sm p-3.5 bg-indigo-50/90">
+        <div class="flex items-start gap-2.5">
+          <span class="text-lg">💡</span>
+          <div class="text-xs text-indigo-950 leading-relaxed">
+            <strong class="block mb-0.5">Tips Praktikum Asyik:</strong>
+            Jelaskan pakai bahasa sehari-hari yang gampang dicerna tapi sertakan <strong>mekanisme ilmiahnya</strong> (misal: zat yang berperan, tempat terjadinya, atau dampaknya).
+          </div>
+        </div>
+      </section>
+    </aside>
+
+    <!-- RIGHT COLUMN: INTERACTIVE LAB CHAT -->
+    <section class="lg:col-span-8 lab-card flex flex-col h-[calc(100vh-125px)] min-h-[540px] overflow-hidden">
+
+      <!-- Chat Header -->
+      <div class="px-4 py-3 bg-emerald-950 text-white flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+          <p id="scenarioSubtitle" class="text-xs sm:text-sm font-semibold truncate">
+            Skenario: Pasien sel mengeluh lemas padahal sudah makan banyak!
+          </p>
+        </div>
+        <button onclick="resetCurrentLab()" class="text-xs font-mono-lab bg-emerald-800 hover:bg-emerald-700 text-emerald-100 px-2.5 py-1 rounded-lg border border-emerald-500 shrink-0">
+          ↻ Ulangi
+        </button>
+      </div>
+
+      <!-- Messages Stream -->
+      <div id="chatMessages" class="flex-1 overflow-y-auto p-4 space-y-4 bg-gradient-to-b from-white to-emerald-50/40">
+        <!-- Messages injected here -->
+      </div>
+
+      <!-- Evaluator Feedback Banner -->
+      <div id="coachBanner" class="hidden px-4 py-2.5 bg-amber-50 border-t-2 border-emerald-950 text-xs text-emerald-950 flex items-start gap-2">
+        <span class="text-base shrink-0">🔬</span>
+        <div>
+          <span class="font-bold">Catatan Dosen Pembimbing: </span>
+          <span id="coachFeedbackText"></span>
+        </div>
+      </div>
+
+      <!-- Input Box -->
+      <form id="chatForm" onsubmit="handleUserSubmit(event)" class="p-3 sm:p-4 bg-white border-t-2 border-emerald-950">
+        <div class="flex gap-2">
+          <textarea
+            id="userInput"
+            rows="2"
+            placeholder="Ketik penjelasan biologimu di sini... (Tekan Enter untuk kirim, Shift+Enter untuk baris baru)"
+            class="flex-1 resize-none rounded-xl border-2 border-emerald-950 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-emerald-50/40"
+            onkeydown="handleTextareaKey(event)"
+          ></textarea>
+          <button
+            type="submit"
+            id="btnSend"
+            class="lab-btn bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-4 sm:px-5 rounded-xl flex flex-col items-center justify-center shrink-0"
+          >
+            <span class="text-base">🧪</span>
+            <span class="text-xs mt-0.5">Kirim</span>
+          </button>
+        </div>
+      </form>
+    </section>
+
+  </main>
+
+  <!-- MODAL 1: SETUP SPECIMEN & MODE -->
+  <div id="setupModal" class="fixed inset-0 z-50 bg-emerald-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="lab-card max-w-3xl w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 bg-white">
+      <div class="flex items-start justify-between gap-3 mb-4">
+        <div>
+          <span class="font-mono-lab text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 border border-emerald-950 text-emerald-900">PERSIAPAN PRAKTIKUM</span>
+          <h2 class="text-2xl font-bold text-emerald-950 mt-1.5">Pilih Mode &amp; Spesimen Biologi</h2>
+          <p class="text-xs sm:text-sm text-emerald-800">Pilih gaya bermain dan materi Biologi SMA yang ingin kamu taklukkan.</p>
+        </div>
+        <button onclick="closeSetupModal()" class="lab-btn bg-red-100 hover:bg-red-200 text-red-900 font-bold w-9 h-9 rounded-xl flex items-center justify-center">✕</button>
+      </div>
+
+      <!-- Step 1: Select Mode -->
+      <div class="mb-5">
+        <label class="block text-xs font-bold uppercase tracking-wider text-emerald-900 mb-2">1. Pilih Mode Praktikum Komedi</label>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <button type="button" id="selectModeA" onclick="selectMode('curhat')" class="text-left p-3.5 rounded-xl border-2 border-emerald-950 bg-emerald-100 shadow-[3px_3px_0px_#052e16] transition">
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-bold text-sm text-emerald-950">🏥 Mode A: Ruang Curhat Sel &amp; Organ</span>
+              <span class="mode-check font-mono-lab text-xs font-bold bg-emerald-600 text-white px-2 py-0.5 rounded">AKTIF</span>
+            </div>
+            <p class="text-xs text-emerald-800">Kamu jadi <strong>Dokter Biologi</strong>. Dengarkan keluhan organel yang stres lalu bantu diagnosis &amp; tenangkan mereka!</p>
+          </button>
+
+          <button type="button" id="selectModeB" onclick="selectMode('praktikan')" class="text-left p-3.5 rounded-xl border-2 border-emerald-950 bg-white hover:bg-emerald-50 transition">
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-bold text-sm text-emerald-950">🤓 Mode B: Ajarin Praktikan Sok Tahu</span>
+              <span class="mode-check hidden font-mono-lab text-xs font-bold bg-emerald-600 text-white px-2 py-0.5 rounded">AKTIF</span>
+            </div>
+            <p class="text-xs text-emerald-800">Kamu jadi <strong>Asisten Lab</strong>. Luruskan teori ngawur <em>Bima</em>, praktikan ceroboh yang hobi percaya hoaks biologi!</p>
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 2: Select Specimen -->
+      <div class="mb-4">
+        <label class="block text-xs font-bold uppercase tracking-wider text-emerald-900 mb-2">2. Pilih Spesimen Materi Biologi</label>
+        <div id="specimenGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+          <!-- Cards populated via JS -->
+        </div>
+      </div>
+
+      <!-- Custom Topic Input -->
+      <div id="customTopicBox" class="hidden mb-5 p-4 rounded-xl bg-indigo-50 border-2 border-emerald-950">
+        <label for="customTopicInput" class="block text-xs font-bold text-indigo-950 mb-1">Masukkan Topik Biologi Kustom:</label>
+        <input
+          type="text"
+          id="customTopicInput"
+          placeholder="Contoh: Sistem Ekskresi Ginjal, Pembelahan Meiosis, Ekosistem Sungai..."
+          class="w-full rounded-xl border-2 border-emerald-950 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+        />
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2 border-t border-emerald-200">
+        <button onclick="startSelectedLab()" class="lab-btn bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-6 py-2.5 rounded-xl text-sm flex items-center gap-2">
+          <span>🔬</span>
+          <span>Mulai Praktikum Sekarang</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: API KEY SETTINGS -->
+  <div id="apiModal" class="hidden fixed inset-0 z-50 bg-emerald-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="lab-card max-w-lg w-full p-5 sm:p-6 bg-white">
+      <div class="flex items-start justify-between gap-2 mb-3">
+        <div>
+          <span class="font-mono-lab text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-200 border border-emerald-950">KONFIGURASI AI</span>
+          <h2 class="text-xl font-bold text-emerald-950 mt-1">Hubungkan Gemini API Key</h2>
+        </div>
+        <button onclick="closeApiModal()" class="lab-btn bg-red-100 hover:bg-red-200 text-red-900 font-bold w-8 h-8 rounded-lg flex items-center justify-center">✕</button>
+      </div>
+
+      <p class="text-xs text-emerald-800 leading-relaxed mb-3">
+        Karena aplikasi ini di-hosting di <strong>GitHub Pages</strong>, masukkan <strong>Gemini API Key</strong> gratis milikmu agar AI bisa merespons secara <em>real-time</em>. Key disimpan aman hanya di browser perangkatmu (<code>localStorage</code>).
+      </p>
+
+      <div class="mb-3">
+        <label class="block text-xs font-bold text-emerald-950 mb-1">Gemini API Key:</label>
+        <input
+          type="password"
+          id="apiKeyInput"
+          placeholder="AIzaSy..."
+          class="w-full font-mono-lab text-xs rounded-xl border-2 border-emerald-950 px-3 py-2.5 bg-emerald-50/50 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+        />
+        <p class="text-[11px] text-emerald-700 mt-1">
+          Belum punya? Dapatkan gratis di <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" class="underline font-bold text-indigo-700">Google AI Studio</a>.
+        </p>
+      </div>
+
+      <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-300 mb-4 flex items-center justify-between gap-2">
+        <div>
+          <div class="text-xs font-bold text-emerald-950">Mode Simulasi Offline (Tanpa API Key)</div>
+          <div class="text-[11px] text-emerald-700">Gunakan bot simulasi bawaan jika belum memasukkan API Key.</div>
+        </div>
+        <input type="checkbox" id="offlineModeToggle" class="w-5 h-5 accent-emerald-600 cursor-pointer" />
+      </div>
+
+      <div class="flex flex-wrap justify-between gap-2">
+        <button onclick="clearApiKey()" class="lab-btn bg-red-100 hover:bg-red-200 text-red-900 text-xs font-bold px-3 py-2 rounded-xl">
+          Hapus Key
+        </button>
+        <div class="flex gap-2">
+          <button onclick="closeApiModal()" class="lab-btn bg-gray-100 hover:bg-gray-200 text-gray-800 text-xs font-bold px-4 py-2 rounded-xl">
+            Batal
+          </button>
+          <button onclick="saveApiSettings()" class="lab-btn bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-4 py-2 rounded-xl">
+            Simpan Pengaturan
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: LAPORAN HASIL PRAKTIKUM BIOLOGI -->
+  <div id="reportModal" class="hidden fixed inset-0 z-50 bg-emerald-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="lab-card max-w-2xl w-full max-h-[92vh] overflow-y-auto p-5 sm:p-6 bg-white">
+      <div class="flex items-start justify-between gap-2 border-b-2 border-emerald-950 pb-3 mb-4">
+        <div>
+          <span class="font-mono-lab text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-300 border border-emerald-950">HOMEOSTASIS TERCAPAI!</span>
+          <h2 class="text-2xl font-bold text-emerald-950 mt-1">Laporan Hasil Praktikum Biologi</h2>
+        </div>
+        <button onclick="closeReportModal()" class="lab-btn bg-red-100 hover:bg-red-200 text-red-900 font-bold w-9 h-9 rounded-xl flex items-center justify-center">✕</button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
+        <div>
+          <label class="block text-xs font-bold text-emerald-900 mb-1">Nama Praktikan / Siswa:</label>
+          <input type="text" id="studentNameInput" placeholder="Ketik namamu di sini..." class="w-full rounded-xl border-2 border-emerald-950 px-3 py-2 text-sm font-semibold bg-emerald-50/40" />
+        </div>
+        <div class="p-3 rounded-xl bg-emerald-50 border-2 border-emerald-950 flex items-center justify-between">
+          <div>
+            <div class="text-[11px] font-bold text-emerald-700">SKOR PEMAHAMAN</div>
+            <div id="reportScoreBadge" class="text-xl font-mono-lab font-bold text-emerald-950">92% (LULUS)</div>
+          </div>
+          <span class="text-3xl">🏆</span>
+        </div>
+      </div>
+
+      <div class="space-y-3 text-xs sm:text-sm mb-5">
+        <div class="p-3.5 rounded-xl bg-amber-50 border-2 border-emerald-950">
+          <div class="font-bold text-emerald-950 mb-1">📌 Spesimen &amp; Mode:</div>
+          <div id="reportSpecimenInfo" class="text-emerald-900"></div>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-emerald-50 border-2 border-emerald-950">
+          <div class="font-bold text-emerald-950 mb-1.5">🧬 Bio-Keywords yang Berhasil Dikuasai:</div>
+          <div id="reportKeywords" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-indigo-50 border-2 border-emerald-950">
+          <div class="font-bold text-indigo-950 mb-1">📖 Kesimpulan Ilmiah Resmi:</div>
+          <p id="reportScientificSummary" class="text-indigo-950 leading-relaxed"></p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap justify-end gap-2">
+        <button onclick="copyLabReport()" id="btnCopyReport" class="lab-btn bg-amber-300 hover:bg-amber-400 text-emerald-950 font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl flex items-center gap-1.5">
+          <span>📋</span>
+          <span>Salin Laporan ke Clipboard</span>
+        </button>
+        <button onclick="closeReportModal(); openSetupModal();" class="lab-btn bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm px-4 py-2.5 rounded-xl">
+          Pilih Spesimen Berikutnya →
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================
+    // 1. DATABASE SPESIMEN BIOLOGI & ILUSTRASI SVG ORGANEL
+    // =========================================================
+    const SPECIMENS = [
+      {
+        id: 'enzim',
+        prep: '01',
+        title: 'Enzim & Metabolisme',
+        icon: '🧬',
+        curhatChar: 'Ami si Enzim Amilase',
+        praktikanChar: 'Bima (Praktikan Lab Biokimia)',
+        keywords: ['Sisi Aktif', 'Substrat', 'Denaturasi', 'Suhu Optimum', 'Biokatalisator'],
+        curhatOpening: 'Dok, tolongin aku! Pemilik tubuh ini barusan minum air mendidih 95°C biar katanya "lemak perut langsung meleleh". Sekarang sisi aktifku meleleh dan bengkok! Aku udah nggak bisa nempel sama substrat amilum lagi. Emang aku ini lilin ulang tahun apa?!',
+        praktikanOpening: 'Eh Kak Asisten! Aku baru nemu lifehack biologi nih: kalau kita demam tinggi 42°C, enzim-enzim di tubuh kita justru makin semangat kerja ngebut kayak motor balap biar cepat sembuh, ya kan?',
+        curhatScenario: 'Enzim Amilase terancam mengalami denaturasi akibat suhu ekstrem!',
+        praktikanScenario: 'Praktikan mengira suhu tinggi selalu mempercepat kerja enzim tanpa batas.',
+        summary: 'Enzim merupakan biokatalisator protein yang bekerja spesifik pada substrat tertentu melalui kesesuaian sisi aktif (teori Lock and Key / Induced Fit). Suhu yang terlalu tinggi melewati titik optimum menyebabkan kerusakan struktur tersier protein enzim (denaturasi) sehingga sisi aktif berubah dan enzim kehilangan fungsinya.'
+      },
+      {
+        id: 'mitokondria',
+        prep: '02',
+        title: 'Biologi Sel & Respirasi Aerob',
+        icon: '⚡',
+        curhatChar: 'Miko si Mitokondria',
+        praktikanChar: 'Bima (Praktikan Lab Fisiologi)',
+        keywords: ['ATP', 'Glukosa', 'Oksigen', 'Siklus Krebs', 'Krista'],
+        curhatOpening: 'Hosh... hosh... Dok! Aku ini The Powerhouse of The Cell, tapi hari ini aku mogok kerja! Pemilik tubuh makan nasi 3 piring (glukosa numpuk di gudang), tapi dia mager rebahan di kamar pengap tanpa ventilasi dan nahan napas pas main game. Gimana aku mau cetak koin ATP kalau oksigen aja nggak dikirim?!',
+        praktikanOpening: 'Kak, kata temenku fungsi utama kita bernapas menghirup oksigen itu cuma buat ngisi paru-paru biar dadanya kelihatan bidang aja, nggak ada hubungannya sama energi di dalam sel otot. Bener kan?',
+        curhatScenario: 'Mitokondria kekurangan suplai Oksigen untuk fosforilasi oksidatif!',
+        praktikanScenario: 'Praktikan tidak tahu peran oksigen sebagai akseptor elektron terakhir di mitokondria.',
+        summary: 'Respirasi aerob di dalam mitokondria memecah glukosa menggunakan oksigen (O₂) melalui tahapan dekarboksilasi oksidatif, siklus Krebs, dan rantai transpor elektron pada membran dalam (krista) untuk menghasilkan energi dalam bentuk ATP secara optimal.'
+      },
+      {
+        id: 'imun',
+        prep: '03',
+        title: 'Sistem Imun Tubuh',
+        icon: '🛡️',
+        curhatChar: 'Makro si Sel Makrofag',
+        praktikanChar: 'Bima (Praktikan Lab Imunologi)',
+        keywords: ['Fagositosis', 'Antigen', 'Antibodi', 'Leukosit', 'Inflamasi'],
+        curhatOpening: 'SIAGA SATU DOK! Pemilik tubuh abis makan gorengan pinggir jalan yang jatuh belum 5 detik! Sekarang pasukan bakteri masuk lewat usus. Aku udah siap-siap pakai jurus fagositosis buat nelan mereka, tapi pemilik tubuh malah panik mau minum antibiotik dosis tinggi padahal baru demam ringan 37,8°C!',
+        praktikanOpening: 'Kak, kalau jari kita luka terus bengkak merah dan hangat, itu tandanya sel darah putih kita kalah perang dan menyerah ya? Terus antibodi itu semacam obat sirup yang diminum dari luar?',
+        curhatScenario: 'Sel Makrofag sedang melakukan pertahanan non-spesifik terhadap patogen!',
+        praktikanScenario: 'Praktikan salah paham tentang mekanisme inflamasi dan asal antibodi.',
+        summary: 'Sistem imun merespons masuknya antigen (patogen) melalui pertahanan non-spesifik seperti inflamasi dan fagositosis oleh makrofag/neutrofil, serta pertahanan spesifik oleh limfosit B yang memproduksi antibodi untuk mengikat antigen secara spesifik.'
+      },
+      {
+        id: 'fotosintesis',
+        prep: '04',
+        title: 'Fotosintesis & Fisiologi Tumbuhan',
+        icon: '🌿',
+        curhatChar: 'Kloro si Kloroplas Daun',
+        praktikanChar: 'Bima (Praktikan Lab Botani)',
+        keywords: ['Klorofil', 'Reaksi Terang', 'Siklus Calvin', 'Stomata', 'Glukosa'],
+        curhatOpening: 'Dok, tolong bilangin ke pemilik pot ini! Aku ditaruh di dalam lemari pakaian yang gelap gulita terus disiram air sirup manis biar katanya "tumbuhannya cepat manis". Padahal aku butuh foton cahaya matahari buat reaksi terang di tilakoid dan gas CO₂ lewat stomata!',
+        praktikanOpening: 'Kak Asisten, tumbuhan itu kalau malam hari tetap melakukan fotosintesis pakai cahaya lampu kamar tidur dan menghasilkan oksigen segar sebanyak siang hari di bawah matahari, betul kan?',
+        curhatScenario: 'Kloroplas kekurangan energi cahaya dan CO₂ untuk menyintesis glukosa!',
+        praktikanScenario: 'Praktikan menyamakan cahaya lampu redup dengan kebutuhan energi reaksi terang fotosintesis.',
+        summary: 'Fotosintesis berlangsung di kloroplas melalui dua tahap: reaksi terang di membran tilakoid (membutuhkan cahaya dan air untuk menghasilkan ATP, NADPH, serta O₂) dan reaksi gelap/Siklus Calvin di stroma (mengikat CO₂ menjadi glukosa).'
+      },
+      {
+        id: 'genetika',
+        prep: '05',
+        title: 'Genetika & Sintesis Protein',
+        icon: '🧬',
+        curhatChar: 'Ribo si Ribosom Pekerja',
+        praktikanChar: 'Bima (Praktikan Lab Molekuler)',
+        keywords: ['Transkripsi', 'mRNA', 'Translasi', 'Kodon', 'Asam Amino'],
+        curhatOpening: 'Aduh Dok, kepala saya pusing tujuh keliling! Bos besar DNA di dalam nukleus nggak mau keluar ruangan, dia cuma ngirim kurir mRNA bawa sandi kodon. Tugas saya ngerakit asam amino lewat proses translasi, tapi tRNA-nya pada bingung baca urutan basa nitrogen karena ada yang ketuker!',
+        praktikanOpening: 'Kak, kalau sel mau bikin protein insulin, itu DNA-nya langsung jalan kaki keluar dari inti sel menuju ribosom terus berubah wujud jadi protein ya? Praktis banget!',
+        curhatScenario: 'Ribosom membutuhkan bantuan pemahaman alur dogma sentral sintesis protein!',
+        praktikanScenario: 'Praktikan mengira DNA langsung keluar dari nukleus untuk menjadi protein.',
+        summary: 'Sintesis protein mengikuti dogma sentral biologi: DNA di dalam nukleus disalin menjadi mRNA melalui proses transkripsi, kemudian mRNA menuju ribosom di sitoplasma untuk diterjemahkan (translasi) oleh tRNA menjadi rangkaian asam amino (polipeptida/protein) sesuai urutan kodon.'
+      },
+      {
+        id: 'custom',
+        prep: '99',
+        title: 'Topik Biologi Kustom',
+        icon: '✨',
+        curhatChar: 'Sel Spesimen Misterius',
+        praktikanChar: 'Bima (Praktikan Penasaran)',
+        keywords: ['Homeostasis', 'Struktur', 'Fungsi', 'Mekanisme', 'Adaptasi'],
+        curhatOpening: '',
+        praktikanOpening: '',
+        curhatScenario: 'Skenario khusus sesuai topik pilihanmu!',
+        praktikanScenario: 'Praktikan mengajukan miskonsepsi seputar topik pilihanmu!',
+        summary: 'Pemahaman konsep biologi yang utuh mencakup keterkaitan antara struktur, mekanisme fisiologis, regulasi homeostasis, serta dampaknya terhadap kelangsungan hidup organisme.'
+      }
+    ];
+
+    function getOrganelleSVG(specimenId, mood) {
+      let eyes = '';
+      let mouth = '';
+      let badge = '';
+
+      if (mood === 'critical') {
+        eyes = `
+          <path d="M44 54 L52 62 M52 54 L44 62" stroke="#052e16" stroke-width="3" stroke-linecap="round"/>
+          <path d="M68 54 L76 62 M76 54 L68 62" stroke="#052e16" stroke-width="3" stroke-linecap="round"/>
+        `;
+        mouth = `<path d="M48 76 Q54 70 60 76 Q66 82 72 76" fill="none" stroke="#052e16" stroke-width="3" stroke-linecap="round"/>`;
+        badge = `<text x="86" y="34" font-size="18">💦</text>`;
+      } else if (mood === 'confused') {
+        eyes = `
+          <circle cx="48" cy="58" r="5" fill="#052e16"/>
+          <circle cx="46.5" cy="56.5" r="1.5" fill="#fff"/>
+          <circle cx="72" cy="58" r="3.5" fill="#052e16"/>
+          <path d="M66 51 L78 53" stroke="#052e16" stroke-width="2.5" stroke-linecap="round"/>
+        `;
+        mouth = `<path d="M52 75 Q60 72 68 77" fill="none" stroke="#052e16" stroke-width="3" stroke-linecap="round"/>`;
+        badge = `<text x="86" y="34" font-size="18">❓</text>`;
+      } else if (mood === 'improving') {
+        eyes = `
+          <circle cx="48" cy="58" r="4.5" fill="#052e16"/>
+          <circle cx="46.5" cy="56.5" r="1.8" fill="#fff"/>
+          <circle cx="72" cy="58" r="4.5" fill="#052e16"/>
+          <circle cx="70.5" cy="56.5" r="1.8" fill="#fff"/>
+        `;
+        mouth = `<path d="M50 73 Q60 82 70 73" fill="none" stroke="#052e16" stroke-width="3" stroke-linecap="round"/>`;
+        badge = `<text x="86" y="34" font-size="18">💡</text>`;
+      } else {
+        eyes = `
+          <path d="M43 59 Q48 52 53 59" fill="none" stroke="#052e16" stroke-width="3" stroke-linecap="round"/>
+          <path d="M67 59 Q72 52 77 59" fill="none" stroke="#052e16" stroke-width="3" stroke-linecap="round"/>
+        `;
+        mouth = `<path d="M48 72 Q60 86 72 72 Z" fill="#dc2626" stroke="#052e16" stroke-width="2.5"/>`;
+        badge = `<text x="84" y="34" font-size="18">✨</text>`;
+      }
+
+      if (specimenId === 'enzim') {
+        return `
+          <svg width="120" height="120" viewBox="0 0 120 120">
+            <path d="M60 16 A44 44 0 1 0 100 78 L76 60 L100 42 A44 44 0 0 0 60 16 Z" fill="#FBBF24" stroke="#052e16" stroke-width="3.5" stroke-linejoin="round"/>
+            <polygon points="98,50 112,60 98,70" fill="#4F46E5" stroke="#052e16" stroke-width="2.5"/>
+            ${eyes}
+            ${mouth}
+            ${badge}
+          </svg>
+        `;
+      }
+
+      if (specimenId === 'mitokondria') {
+        return `
+          <svg width="120" height="120" viewBox="0 0 120 120">
+            <rect x="14" y="28" width="92" height="64" rx="32" fill="#FB923C" stroke="#052e16" stroke-width="3.5"/>
+            <path d="M26 60 Q32 38 40 50 Q48 36 56 48 Q64 36 72 48 Q80 36 88 50 Q96 60 88 72 Q80 84 72 72 Q64 84 56 72 Q48 84 40 72 Q32 82 26 60 Z" fill="#FEF3C7" stroke="#052e16" stroke-width="2.5"/>
+            ${eyes}
+            ${mouth}
+            ${badge}
+          </svg>
+        `;
+      }
+
+      if (specimenId === 'imun') {
+        return `
+          <svg width="120" height="120" viewBox="0 0 120 120">
+            <path d="M60 16 C74 14, 82 26, 94 30 C106 34, 108 50, 100 62 C108 76, 100 94, 86 96 C74 106, 52 106, 40 96 C24 96, 16 80, 22 66 C14 52, 20 34, 34 30 C44 24, 48 18, 60 16 Z" fill="#60A5FA" stroke="#052e16" stroke-width="3.5"/>
+            <circle cx="34" cy="44" r="5" fill="#93C5FD"/>
+            <circle cx="84" cy="80" r="6" fill="#93C5FD"/>
+            ${eyes}
+            ${mouth}
+            ${badge}
+          </svg>
+        `;
+      }
+
+      if (specimenId === 'fotosintesis') {
+        return `
+          <svg width="120" height="120" viewBox="0 0 120 120">
+            <ellipse cx="60" cy="60" rx="46" ry="34" fill="#22C55E" stroke="#052e16" stroke-width="3.5"/>
+            <ellipse cx="60" cy="60" rx="39" ry="27" fill="#86EFAC" stroke="#052e16" stroke-width="2"/>
+            <rect x="28" y="45" width="12" height="5" rx="2" fill="#15803D" stroke="#052e16" stroke-width="1.5"/>
+            <rect x="28" y="51" width="12" height="5" rx="2" fill="#15803D" stroke="#052e16" stroke-width="1.5"/>
+            <rect x="80" y="45" width="12" height="5" rx="2" fill="#15803D" stroke="#052e16" stroke-width="1.5"/>
+            <rect x="80" y="51" width="12" height="5" rx="2" fill="#15803D" stroke="#052e16" stroke-width="1.5"/>
+            ${eyes}
+            ${mouth}
+            ${badge}
+          </svg>
+        `;
+      }
+
+      if (specimenId === 'genetika') {
+        return `
+          <svg width="120" height="120" viewBox="0 0 120 120">
+            <path d="M12 72 Q40 64 60 72 T108 72" fill="none" stroke="#4338CA" stroke-width="5" stroke-linecap="round"/>
+            <path d="M26 62 C26 28, 94 28, 94 62 Z" fill="#C084FC" stroke="#052e16" stroke-width="3.5"/>
+            <rect x="32" y="66" width="56" height="24" rx="12" fill="#E9D5FF" stroke="#052e16" stroke-width="3.5"/>
+            ${eyes}
+            ${mouth}
+            ${badge}
+          </svg>
+        `;
+      }
+
+      return `
+        <svg width="120" height="120" viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="44" fill="#34D399" stroke="#052e16" stroke-width="3.5"/>
+          <circle cx="60" cy="60" r="35" fill="#D1FAE5" stroke="#052e16" stroke-width="2" stroke-dasharray="5 3"/>
+          <circle cx="34" cy="42" r="5" fill="#F59E0B" stroke="#052e16" stroke-width="1.5"/>
+          <circle cx="86" cy="76" r="5" fill="#6366F1" stroke="#052e16" stroke-width="1.5"/>
+          ${eyes}
+          ${mouth}
+          ${badge}
+        </svg>
+      `;
+    }
+
+    // =========================================================
+    // 2. APPLICATION STATE
+    // =========================================================
+    let state = {
+      mode: 'curhat',
+      selectedSpecimenId: 'enzim',
+      customTopic: '',
+      score: 15,
+      unlockedKeywords: [],
+      messages: [],
+      isLoading: false,
+      lastScientificSummary: '',
+      hasCelebrated: false,
+      apiKey: localStorage.getItem('biongakak_gemini_api_key') || '',
+      offlineMode: localStorage.getItem('biongakak_offline_mode') === 'true'
+    };
+
+    // =========================================================
+    // 3. INITIALIZATION & UI RENDERING
+    // =========================================================
+    function init() {
+      renderSpecimenGrid();
+      updateApiStatusBadge();
+      startLabSession('enzim', 'curhat', '');
+    }
+
+    function updateApiStatusBadge() {
+      const label = document.getElementById('apiStatusLabel');
+      const btn = document.getElementById('btnApiSettings');
+      if (state.apiKey && !state.offlineMode) {
+        label.textContent = 'Gemini AI Aktif';
+        btn.classList.remove('bg-amber-300');
+        btn.classList.add('bg-emerald-300');
+      } else if (state.offlineMode) {
+        label.textContent = 'Mode Simulasi';
+        btn.classList.remove('bg-emerald-300');
+        btn.classList.add('bg-amber-300');
+      } else {
+        label.textContent = 'Atur API Key';
+        btn.classList.remove('bg-emerald-300');
+        btn.classList.add('bg-amber-300');
+      }
+    }
+
+    function renderSpecimenGrid() {
+      const grid = document.getElementById('specimenGrid');
+      grid.innerHTML = SPECIMENS.map(spec => {
+        const isSelected = spec.id === state.selectedSpecimenId;
+        return `
+          <button
+            type="button"
+            onclick="chooseSpecimenCard('${spec.id}')"
+            class="text-left p-3 rounded-xl border-2 border-emerald-950 transition ${isSelected ? 'bg-emerald-200 shadow-[3px_3px_0px_#052e16]' : 'bg-white hover:bg-emerald-50'}"
+          >
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-xl">${spec.icon}</span>
+              <span class="font-mono-lab text-[10px] font-bold px-1.5 py-0.5 rounded bg-white border border-emerald-950">PREP #${spec.prep}</span>
+            </div>
+            <div class="font-bold text-xs sm:text-sm text-emerald-950 leading-snug">${spec.title}</div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function chooseSpecimenCard(id) {
+      state.selectedSpecimenId = id;
+      renderSpecimenGrid();
+      const customBox = document.getElementById('customTopicBox');
+      if (id === 'custom') {
+        customBox.classList.remove('hidden');
+        document.getElementById('customTopicInput').focus();
+      } else {
+        customBox.classList.add('hidden');
+      }
+    }
+
+    function selectMode(mode) {
+      state.mode = mode;
+      const btnA = document.getElementById('selectModeA');
+      const btnB = document.getElementById('selectModeB');
+      if (mode === 'curhat') {
+        btnA.className = 'text-left p-3.5 rounded-xl border-2 border-emerald-950 bg-emerald-100 shadow-[3px_3px_0px_#052e16] transition';
+        btnA.querySelector('.mode-check').classList.remove('hidden');
+        btnB.className = 'text-left p-3.5 rounded-xl border-2 border-emerald-950 bg-white hover:bg-emerald-50 transition';
+        btnB.querySelector('.mode-check').classList.add('hidden');
+      } else {
+        btnB.className = 'text-left p-3.5 rounded-xl border-2 border-emerald-950 bg-emerald-100 shadow-[3px_3px_0px_#052e16] transition';
+        btnB.querySelector('.mode-check').classList.remove('hidden');
+        btnA.className = 'text-left p-3.5 rounded-xl border-2 border-emerald-950 bg-white hover:bg-emerald-50 transition';
+        btnA.querySelector('.mode-check').classList.add('hidden');
+      }
+    }
+
+    function openSetupModal() {
+      renderSpecimenGrid();
+      selectMode(state.mode);
+      document.getElementById('setupModal').classList.remove('hidden');
+    }
+
+    function closeSetupModal() {
+      document.getElementById('setupModal').classList.add('hidden');
+    }
+
+    function openApiModal() {
+      document.getElementById('apiKeyInput').value = state.apiKey;
+      document.getElementById('offlineModeToggle').checked = state.offlineMode;
+      document.getElementById('apiModal').classList.remove('hidden');
+    }
+
+    function closeApiModal() {
+      document.getElementById('apiModal').classList.add('hidden');
+    }
+
+    function saveApiSettings() {
+      const keyVal = document.getElementById('apiKeyInput').value.trim();
+      const offlineVal = document.getElementById('offlineModeToggle').checked;
+      state.apiKey = keyVal;
+      state.offlineMode = offlineVal;
+      localStorage.setItem('biongakak_gemini_api_key', keyVal);
+      localStorage.setItem('biongakak_offline_mode', offlineVal ? 'true' : 'false');
+      updateApiStatusBadge();
+      closeApiModal();
+    }
+
+    function clearApiKey() {
+      state.apiKey = '';
+      localStorage.removeItem('biongakak_gemini_api_key');
+      document.getElementById('apiKeyInput').value = '';
+      updateApiStatusBadge();
+    }
+
+    function startSelectedLab() {
+      let customTopic = '';
+      if (state.selectedSpecimenId === 'custom') {
+        customTopic = document.getElementById('customTopicInput').value.trim();
+        if (!customTopic) {
+          alert('Silakan ketik topik biologi kustom terlebih dahulu ya!');
+          return;
+        }
+      }
+      closeSetupModal();
+      startLabSession(state.selectedSpecimenId, state.mode, customTopic);
+    }
+
+    function resetCurrentLab() {
+      startLabSession(state.selectedSpecimenId, state.mode, state.customTopic);
+    }
+
+    // =========================================================
+    // 4. START & UPDATE LAB SESSION
+    // =========================================================
+    async function startLabSession(specimenId, mode, customTopic) {
+      const spec = SPECIMENS.find(s => s.id === specimenId) || SPECIMENS[0];
+      state.selectedSpecimenId = specimenId;
+      state.mode = mode;
+      state.customTopic = customTopic;
+      state.score = 15;
+      state.unlockedKeywords = [];
+      state.messages = [];
+      state.hasCelebrated = false;
+      state.lastScientificSummary = spec.summary;
+
+      document.getElementById('chatMessages').innerHTML = '';
+      document.getElementById('coachBanner').classList.add('hidden');
+      document.getElementById('btnOpenReport').classList.add('hidden');
+
+      document.getElementById('badgeMode').textContent =
+        mode === 'curhat' ? 'MODE A: RUANG CURHAT SEL' : 'MODE B: PRAKTIKAN SOK TAHU';
+      document.getElementById('prepNumber').textContent = spec.prep;
+
+      const charName = mode === 'curhat'
+        ? (specimenId === 'custom' ? `Spesimen ${customTopic}` : spec.curhatChar)
+        : spec.praktikanChar;
+
+      const topicDisplay = specimenId === 'custom' ? customTopic : spec.title;
+      document.getElementById('characterName').textContent = charName;
+      document.getElementById('specimenTopicTitle').textContent = topicDisplay;
+      document.getElementById('scenarioSubtitle').textContent =
+        mode === 'curhat'
+          ? (specimenId === 'custom' ? `Skenario: Spesimen ${customTopic} sedang mengalami krisis fisiologis!` : `Skenario: ${spec.curhatScenario}`)
+          : (specimenId === 'custom' ? `Skenario: Bima punya teori ngawur soal ${customTopic}!` : `Skenario: ${spec.praktikanScenario}`);
+
+      updateDashboardVisuals();
+
+      if (specimenId === 'custom') {
+        const fallbackCustomOpening = mode === 'curhat'
+          ? `Dok, tolongin aku! Aku ini komponen utama dalam sistem "${customTopic}". Hari ini pemilik tubuh ngelakuin hal aneh dan aku jadi panik nggak karuan! Bisa jelasin sebenernya gimana cara kerjaku yang bener biar aku nggak stres?`
+          : `Eh Kak Asisten! Aku baru baca status di grup WA soal "${customTopic}". Katanya proses itu terjadi secara ajaib tanpa melibatkan organel atau mekanisme ilmiah apa pun, bener kan?`;
+
+        if (state.apiKey && !state.offlineMode) {
+          addTypingIndicator();
+          try {
+            const opening = await generateCustomOpeningWithAI(customTopic, mode);
+            removeTypingIndicator();
+            appendMessage('ai', opening.message);
+            if (Array.isArray(opening.keywords) && opening.keywords.length > 0) {
+              spec.keywords = opening.keywords.slice(0, 5);
+              updateDashboardVisuals();
+            }
+          } catch (err) {
+            removeTypingIndicator();
+            appendMessage('ai', fallbackCustomOpening);
+          }
+        } else {
+          appendMessage('ai', fallbackCustomOpening);
+        }
+      } else {
+        const openingText = mode === 'curhat' ? spec.curhatOpening : spec.praktikanOpening;
+        appendMessage('ai', openingText);
+      }
+    }
+
+    function getMoodFromScore(score) {
+      if (score < 35) return 'critical';
+      if (score < 65) return 'confused';
+      if (score < 85) return 'improving';
+      return 'homeostasis';
+    }
+
+    function updateDashboardVisuals() {
+      const spec = SPECIMENS.find(s => s.id === state.selectedSpecimenId) || SPECIMENS[0];
+      const mood = getMoodFromScore(state.score);
+
+      document.getElementById('organelleSvgContainer').innerHTML = getOrganelleSVG(spec.id, mood);
+
+      const pill = document.getElementById('conditionPill');
+      if (mood === 'critical') {
+        pill.textContent = 'KONDISI: KRISIS KONSEP';
+        pill.className = 'font-mono-lab text-[11px] font-bold px-2 py-0.5 rounded-full bg-red-100 text-red-800 border border-red-800';
+      } else if (mood === 'confused') {
+        pill.textContent = 'KONDISI: MASIH BINGUNG';
+        pill.className = 'font-mono-lab text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-800';
+      } else if (mood === 'improving') {
+        pill.textContent = 'KONDISI: MULAI PAHAM';
+        pill.className = 'font-mono-lab text-[11px] font-bold px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 border border-blue-800';
+      } else {
+        pill.textContent = 'KONDISI: HOMEOSTASIS!';
+        pill.className = 'font-mono-lab text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-200 text-emerald-950 border border-emerald-950';
+      }
+
+      document.getElementById('scoreText').textContent = `${state.score}%`;
+      document.getElementById('scoreBar').style.width = `${state.score}%`;
+
+      const kwContainer = document.getElementById('keywordsList');
+      const totalKw = spec.keywords.length;
+      const unlockedCount = spec.keywords.filter(k =>
+        state.unlockedKeywords.some(u => u.toLowerCase() === k.toLowerCase())
+      ).length;
+
+      document.getElementById('keywordCounter').textContent = `${unlockedCount}/${totalKw}`;
+
+      kwContainer.innerHTML = spec.keywords.map(kw => {
+        const isUnlocked = state.unlockedKeywords.some(u => u.toLowerCase() === kw.toLowerCase());
+        if (isUnlocked) {
+          return `<span class="font-mono-lab text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-600 text-white border border-emerald-950 flex items-center gap-1">✓ ${kw}</span>`;
+        }
+        return `<span class="font-mono-lab text-xs font-medium px-2.5 py-1 rounded-lg bg-gray-100 text-gray-500 border border-dashed border-gray-400">🔒 ${kw}</span>`;
+      }).join('');
+
+      if (state.score >= 85) {
+        document.getElementById('btnOpenReport').classList.remove('hidden');
+        if (!state.hasCelebrated) {
+          state.hasCelebrated = true;
+          if (typeof confetti === 'function') {
+            confetti({ particleCount: 95, spread: 70, origin: { y: 0.6 } });
+          }
+          setTimeout(() => openReportModal(), 900);
+        }
+      }
+    }
+
+    // =========================================================
+    // 5. CHAT STREAM HELPERS
+    // =========================================================
+    function appendMessage(sender, text) {
+      state.messages.push({ sender, text });
+      const chatBox = document.getElementById('chatMessages');
+      const spec = SPECIMENS.find(s => s.id === state.selectedSpecimenId) || SPECIMENS[0];
+      const charName = state.mode === 'curhat'
+        ? (state.selectedSpecimenId === 'custom' ? `Spesimen ${state.customTopic}` : spec.curhatChar)
+        : spec.praktikanChar;
+
+      const wrapper = document.createElement('div');
+      if (sender === 'ai') {
+        wrapper.className = 'flex items-start gap-3 max-w-[90%]';
+        wrapper.innerHTML = `
+          <div class="w-9 h-9 rounded-xl bg-emerald-200 border-2 border-emerald-950 flex items-center justify-center text-lg shrink-0 shadow-[2px_2px_0px_#052e16]">
+            ${spec.icon}
+          </div>
+          <div>
+            <div class="text-[11px] font-bold text-emerald-900 mb-1">${charName}</div>
+            <div class="p-3.5 rounded-2xl rounded-tl-none bg-white border-2 border-emerald-950 shadow-[3px_3px_0px_#052e16] text-xs sm:text-sm text-emerald-950 leading-relaxed whitespace-pre-line">${escapeHtml(text)}</div>
+          </div>
+        `;
+      } else {
+        wrapper.className = 'flex items-start justify-end gap-3 max-w-[90%] ml-auto';
+        const roleLabel = state.mode === 'curhat' ? 'Kamu (Dokter Biologi)' : 'Kamu (Asisten Lab)';
+        wrapper.innerHTML = `
+          <div class="text-right">
+            <div class="text-[11px] font-bold text-indigo-900 mb-1">${roleLabel}</div>
+            <div class="p-3.5 rounded-2xl rounded-tr-none bg-emerald-600 text-white border-2 border-emerald-950 shadow-[3px_3px_0px_#052e16] text-xs sm:text-sm leading-relaxed text-left whitespace-pre-line">${escapeHtml(text)}</div>
+          </div>
+          <div class="w-9 h-9 rounded-xl bg-amber-300 border-2 border-emerald-950 flex items-center justify-center text-base shrink-0 shadow-[2px_2px_0px_#052e16]">
+            🩺
+          </div>
+        `;
+      }
+
+      chatBox.appendChild(wrapper);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function addTypingIndicator() {
+      const chatBox = document.getElementById('chatMessages');
+      const div = document.createElement('div');
+      div.id = 'typingIndicator';
+      div.className = 'flex items-center gap-2 text-xs font-mono-lab text-emerald-700 py-2';
+      div.innerHTML = `<span class="animate-bounce">🔬</span><span>Sedang menganalisis penjelasan ilmiahmu...</span>`;
+      chatBox.appendChild(div);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function removeTypingIndicator() {
+      const el = document.getElementById('typingIndicator');
+      if (el) el.remove();
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function handleTextareaKey(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        document.getElementById('chatForm').requestSubmit();
+      }
+    }
+
+    // =========================================================
+    // 6. SUBMIT & GEMINI AI EVALUATION ENGINE
+    // =========================================================
+    async function handleUserSubmit(e) {
+      e.preventDefault();
+      if (state.isLoading) return;
+
+      const inputEl = document.getElementById('userInput');
+      const userText = inputEl.value.trim();
+      if (!userText) return;
+
+      inputEl.value = '';
+      appendMessage('user', userText);
+
+      if (!state.apiKey && !state.offlineMode) {
+        const offlineReply = evaluateOfflineFallback(userText);
+        applyEvaluationResult(offlineReply);
+        const banner = document.getElementById('coachBanner');
+        banner.classList.remove('hidden');
+        document.getElementById('coachFeedbackText').innerHTML =
+          `${escapeHtml(offlineReply.coach_tip)} <button onclick="openApiModal()" class="underline font-bold text-indigo-700 ml-1">(Klik di sini untuk pasang Gemini API Key agar respons AI penuh aktif)</button>`;
+        return;
+      }
+
+      if (state.offlineMode) {
+        const offlineReply = evaluateOfflineFallback(userText);
+        applyEvaluationResult(offlineReply);
+        return;
+      }
+
+      state.isLoading = true;
+      document.getElementById('btnSend').disabled = true;
+      addTypingIndicator();
+
+      try {
+        const aiResult = await callGeminiEvaluator(userText);
+        removeTypingIndicator();
+        applyEvaluationResult(aiResult);
+      } catch (err) {
+        removeTypingIndicator();
+        appendMessage('ai', `Waduh, alat komunikasi laboratorium gangguan (${err.message}). Coba periksa Gemini API Key kamu di tombol "Atur API Key" kanan atas, atau aktifkan Mode Simulasi Offline ya!`);
+      } finally {
+        state.isLoading = false;
+        document.getElementById('btnSend').disabled = false;
+        inputEl.focus();
+      }
+    }
+
+    function applyEvaluationResult(res) {
+      const spec = SPECIMENS.find(s => s.id === state.selectedSpecimenId) || SPECIMENS[0];
+
+      if (typeof res.new_score === 'number') {
+        state.score = Math.max(5, Math.min(100, Math.round(res.new_score)));
+      }
+
+      const combinedText = (state.messages.filter(m => m.sender === 'user').map(m => m.text).join(' ')).toLowerCase();
+      spec.keywords.forEach(kw => {
+        const inText = combinedText.includes(kw.toLowerCase());
+        const inAiList = Array.isArray(res.matched_keywords) && res.matched_keywords.some(k => k.toLowerCase().includes(kw.toLowerCase()));
+        if ((inText || inAiList) && !state.unlockedKeywords.includes(kw)) {
+          state.unlockedKeywords.push(kw);
+        }
+      });
+
+      if (res.scientific_summary) {
+        state.lastScientificSummary = res.scientific_summary;
+      }
+
+      appendMessage('ai', res.reply);
+
+      if (res.coach_tip) {
+        document.getElementById('coachBanner').classList.remove('hidden');
+        document.getElementById('coachFeedbackText').textContent = res.coach_tip;
+      }
+
+      updateDashboardVisuals();
+    }
+
+    async function generateCustomOpeningWithAI(topic, mode) {
+      const prompt = `Kamu adalah karakter komedi dalam game edukasi Biologi SMA.
+Topik: "${topic}".
+Mode: ${mode === 'curhat' ? 'Kamu adalah organel/komponen biologi yang sedang stres berat dan curhat ke Dokter Biologi' : 'Kamu adalah Bima, praktikan laboratorium yang sok tahu dan percaya miskonsepsi lucu soal topik ini'}.
+Buat JSON valid dengan format:
+{
+  "message": "Dialog pembuka lucu dan dramatis maksimal 3 kalimat dalam bahasa Indonesia kasual Gen-Z",
+  "keywords": ["5 kata kunci ilmiah penting terkait topik ini"]
+}`;
+
+      const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.apiKey)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { responseMimeType: 'application/json', temperature: 0.85 }
+        })
+      });
+
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const data = await response.json();
+      const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+      return JSON.parse(rawText);
+    }
+
+    async function callGeminiEvaluator(latestUserText) {
+      const spec = SPECIMENS.find(s => s.id === state.selectedSpecimenId) || SPECIMENS[0];
+      const topicName = state.selectedSpecimenId === 'custom' ? state.customTopic : spec.title;
+      const charPersona = state.mode === 'curhat'
+        ? `${state.selectedSpecimenId === 'custom' ? 'Komponen ' + topicName : spec.curhatChar} (organel/sel yang sedang panik/drama tapi mulai tenang jika penjelasan user benar secara ilmiah)`
+        : `${spec.praktikanChar} (mahasiswa praktikan ceroboh yang awalnya sok tahu dan suka salah paham dengan cara kocak, tapi akhirnya kagum kalau dijelaskan pakai logika biologi yang tepat)`;
+
+      const historyText = state.messages
+        .slice(-8)
+        .map(m => `${m.sender === 'ai' ? 'Karakter' : 'Siswa'}: ${m.text}`)
+        .join('\n');
+
+      const systemInstruction = `Kamu adalah engine game edukasi "BioNgakak Lab AI" untuk pelajaran Biologi SMA.
+Topik Materi: ${topicName}
+Kata Kunci Target: ${spec.keywords.join(', ')}
+Persona Kamu: ${charPersona}
+Skor Pemahaman Saat Ini: ${state.score} (skala 0-100).
+
+Tugasmu:
+1. Evaluasi penjelasan terbaru dari Siswa secara ilmiah berdasarkan konsep Biologi SMA.
+2. Balas sesuai persona kamu dengan bahasa Indonesia kasual yang lucu, ekspresif, tidak kaku seperti buku teks, maksimal 3-4 kalimat:
+   - Jika penjelasan siswa masih salah/kurang lengkap: bantah atau salah paham lagi dengan argumen komedi yang berkaitan dengan kesalahan konsepnya, lalu pancing siswa memperbaiki penjelasannya.
+   - Jika penjelasan siswa sudah tepat secara ilmiah: beri reaksi lucu (misalnya lega/terharu/kagum), akui kebenaran konsepnya, dan tanyakan detail lanjutan jika skor belum mencapai 90.
+3. Hitung "new_score" (0-100): naikkan +20 sampai +35 poin jika penjelasan benar dan memuat mekanisme/kata kunci ilmiah; naikkan +5 sampai +10 jika baru sebagian benar; turunkan -5 jika ngawur.
+4. Keluarkan HANYA objek JSON valid dengan skema berikut:
+{
+  "reply": "Balasan karakter komedi kepada siswa",
+  "new_score": 45,
+  "matched_keywords": ["kata kunci dari target yang sudah dijelaskan dengan benar"],
+  "coach_tip": "1 kalimat saran singkat dari Dosen Pembimbing tentang konsep biologi apa lagi yang perlu diperjelas siswa",
+  "scientific_summary": "Ringkasan konsep ilmiah baku (2-3 kalimat) untuk laporan praktikum"
+}`;
+
+      const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(state.apiKey)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: systemInstruction }] },
+          contents: [{
+            parts: [{
+              text: `Riwayat percakapan:\n${historyText}\n\nPenjelasan terbaru Siswa: "${latestUserText}"`
+            }]
+          }],
+          generationConfig: {
+            responseMimeType: 'application/json',
+            temperature: 0.8
+          }
+        })
+      });
+
+      if (!response.ok) {
+        const errData = await response.json().catch(() => ({}));
+        throw new Error(errData.error?.message || `HTTP ${response.status}`);
+      }
+
+      const data = await response.json();
+      const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+      return JSON.parse(rawText);
+    }
+
+    function evaluateOfflineFallback(userText) {
+      const spec = SPECIMENS.find(s => s.id === state.selectedSpecimenId) || SPECIMENS[0];
+      const lower = userText.toLowerCase();
+      const matched = spec.keywords.filter(kw => lower.includes(kw.toLowerCase()));
+      const wordCount = userText.split(/\s+/).filter(Boolean).length;
+
+      let gain = 10;
+      if (wordCount >= 8) gain += 12;
+      if (matched.length > 0) gain += matched.length * 18;
+
+      const nextScore = Math.min(100, state.score + gain);
+      const remaining = spec.keywords.filter(k => !state.unlockedKeywords.includes(k) && !matched.includes(k));
+
+      let reply = '';
+      if (nextScore >= 85) {
+        reply = state.mode === 'curhat'
+          ? `WOOOW! Akhirnya aku paham dan tenang banget Dok! Penjelasanmu soal ${matched.join(', ') || 'mekanisme kerjaku'} masuk akal banget. Kondisi sel sekarang sudah kembali homeostasis 100%!`
+          : `Gokil Kak Asisten! Baru kali ini otakku langsung nyambung! Penjelasan soal ${matched.join(', ') || 'konsep biologinya'} bener-bener ngebuka wawasanku, nggak bakal percaya hoaks lagi deh!`;
+      } else if (matched.length > 0) {
+        reply = state.mode === 'curhat'
+          ? `Ooh gitu ya soal ${matched.join(', ')}! Lumayan bikin aku agak tenang sih Dok, tapi terus hubungannya sama ${remaining[0] || 'proses lanjutannya'} gimana dong? Jelasin lebih detail lagi ya!`
+          : `Hmm menarik juga penjelasan soal ${matched.join(', ')}, Kak! Tapi aku masih agak bingung nih soal peran ${remaining[0] || 'bagian lainnya'}, emang cara kerjanya gimana?`;
+      } else {
+        reply = state.mode === 'curhat'
+          ? `Aduh Dok, penjelasannya masih terlalu singkat nih, aku masih panik! Coba jelasin lebih lengkap pakai konsep seperti ${remaining.slice(0, 2).join(' atau ')} dong!`
+          : `Waduh Kak, aku masih belum yakin nih kalau penjelasannya cuma gitu! Coba jelasin keterkaitannya sama ${remaining.slice(0, 2).join(' dan ')} biar aku percaya!`;
+      }
+
+      return {
+        reply,
+        new_score: nextScore,
+        matched_keywords: matched,
+        coach_tip: remaining.length > 0
+          ? `Coba jelaskan juga peran "${remaining[0]}" untuk menyempurnakan diagnosismu.`
+          : 'Semua kata kunci utama sudah terbahas dengan baik!',
+        scientific_summary: spec.summary
+      };
+    }
+
+    // =========================================================
+    // 7. LAB REPORT MODAL & CLIPBOARD COPY
+    // =========================================================
+    function openReportModal() {
+      const spec = SPECIMENS.find(s => s.id === state.selectedSpecimenId) || SPECIMENS[0];
+      const topicName = state.selectedSpecimenId === 'custom' ? state.customTopic : spec.title;
+      const modeName = state.mode === 'curhat' ? 'Mode A: Ruang Curhat Sel & Organ' : 'Mode B: Ajarin Praktikan Sok Tahu';
+
+      document.getElementById('reportScoreBadge').textContent = `${state.score}% (LULUS)`;
+      document.getElementById('reportSpecimenInfo').textContent = `${topicName} — ${modeName}`;
+      document.getElementById('reportScientificSummary').textContent = state.lastScientificSummary || spec.summary;
+
+      const kwBox = document.getElementById('reportKeywords');
+      kwBox.innerHTML = spec.keywords.map(k =>
+        `<span class="font-mono-lab text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-600 text-white border border-emerald-950">✓ ${k}</span>`
+      ).join('');
+
+      document.getElementById('reportModal').classList.remove('hidden');
+    }
+
+    function closeReportModal() {
+      document.getElementById('reportModal').classList.add('hidden');
+    }
+
+    function copyLabReport() {
+      const spec = SPECIMENS.find(s => s.id === state.selectedSpecimenId) || SPECIMENS[0];
+      const studentName = document.getElementById('studentNameInput').value.trim() || 'Praktikan Biologi';
+      const topicName = state.selectedSpecimenId === 'custom' ? state.customTopic : spec.title;
+      const modeName = state.mode === 'curhat' ? 'Ruang Curhat Sel & Organ' : 'Ajarin Praktikan Sok Tahu';
+
+      const reportText = `=== LAPORAN HASIL PRAKTIKUM BIONGAKAK LAB AI ===
+Nama Praktikan : ${studentName}
+Topik Spesimen : ${topicName}
+Mode Praktikum : ${modeName}
+Skor Akhir     : ${state.score}% (Status: Homeostasis Tercapai / Lulus)
+Bio-Keywords   : ${spec.keywords.join(', ')}
+
+Kesimpulan Ilmiah:
+${state.lastScientificSummary || spec.summary}
+=================================================`;
+
+      navigator.clipboard.writeText(reportText).then(() => {
+        const btn = document.getElementById('btnCopyReport');
+        const original = btn.innerHTML;
+        btn.innerHTML = `<span>✅</span><span>Laporan Berhasil Disalin!</span>`;
+        setTimeout(() => { btn.innerHTML = original; }, 2200);
+      });
+    }
+
+    init();
+  </script>
+</body>
+</html>
